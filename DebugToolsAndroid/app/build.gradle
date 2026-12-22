@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.chatgpt.debugtools'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.chatgpt.debugtools'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '1.0.0'
+    }
+}
