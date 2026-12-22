@@ -1,0 +1,7 @@
+{
+  "name": "com.chatgpt.amongus-tools",
+  "version": "0.1.0",
+  "displayName": "ChatGPT Among Us Tools - Local Overlay",
+  "description": "A local-only Unity debug overlay scaffold. It does not modify gameplay, networking, matchmaking, or other players' experience.",
+  "unity": "2021.3"
+}
