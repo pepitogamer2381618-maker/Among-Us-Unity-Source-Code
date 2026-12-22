@@ -1,0 +1,24 @@
+
+name: Build ChatGPT Among Us Tools
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Validate project files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Check project files
+        run: |
+          test -f ChatGPTAmongUsTools/package.json
+          test -f ChatGPTAmongUsTools/Runtime/ChatGPTDebugOverlay.cs
+          test -f ChatGPTAmongUsTools/README.md
+          echo "Project files found successfully."
