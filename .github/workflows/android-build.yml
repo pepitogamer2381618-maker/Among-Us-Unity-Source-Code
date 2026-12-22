@@ -1,63 +1,48 @@
-name: Android Unity Build
+name: ChatGPT Debug Tools Android
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "UnityProject/**"
+      - "DebugToolsAndroid/**"
       - ".github/workflows/android-build.yml"
 
 permissions:
   contents: read
 
 jobs:
-  android-build:
-    name: Build Android APK
+  build:
+    name: Build standalone Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check Unity project and license
-        id: preflight
-        shell: bash
-        run: |
-          if [ ! -f "UnityProject/ProjectSettings/ProjectVersion.txt" ] || [ ! -d "UnityProject/Assets" ]; then
-            echo "::error::No complete Unity project found. Add the authorized Unity project under UnityProject/ (including Assets/ and ProjectSettings/ProjectVersion.txt) before building."
-            exit 1
-          fi
-          VERSION=$(sed -n 's/^m_EditorVersion: //p' UnityProject/ProjectSettings/ProjectVersion.txt | head -n 1)
-          if [ -z "$VERSION" ]; then
-            echo "::error::Could not read the Unity Editor version from ProjectVersion.txt."
-            exit 1
-          fi
-          echo "unity_version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Check Unity license secret
-        shell: bash
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-        run: |
-          if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::Missing UNITY_LICENSE repository secret. Configure an authorized Unity license before building."
-            exit 1
-          fi
-
-      - name: Build Android APK
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
-          projectPath: UnityProject
-          unityVersion: ${{ steps.preflight.outputs.unity_version }}
-          targetPlatform: Android
-          buildName: ChatGPTAmongUsTools
-          buildsPath: build
+          distribution: temurin
+          java-version: "17"
 
-      - name: Upload Android build
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        working-directory: DebugToolsAndroid
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ChatGPTAmongUsTools-Android
-          path: build/Android
+          name: ChatGPT-Debug-Tools-Android
+          path: DebugToolsAndroid/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
